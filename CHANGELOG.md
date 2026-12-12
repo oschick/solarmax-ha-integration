@@ -25,12 +25,18 @@ applies to polling and to every connection test.
 
 ### Other highlights
 
-- Minimum Home Assistant version is now 2026.8. Existing entries migrate
+- Minimum Home Assistant version is now 2026.11. Existing entries migrate
   automatically, and entity IDs, device, and history are preserved.
   Twilight elevation threshold and keep sensor values overnight are now
   edited per inverter under the inverter's **Reconfigure**. To downgrade
   from `v1.5.0`, restore a Home Assistant backup made before you installed
   the upgrade.
+- Installation is now through the Home Assistant Marketplace (Home
+  Assistant 2026.11 and newer).
+- The integration is categorized as solar and battery energy.
+- From Home Assistant 2027.1, diagnostics downloads redact the inverter host
+  in exported repair issues.
+- Opening the connection repair from the Repairs page no longer fails.
 - Two entries for the same host and port are merged into one: the second
   entry disappears and its inverter appears as a subentry of the first.
 - A reply from a different inverter address is rejected and retried once.

@@ -7,7 +7,7 @@ import logging
 from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import probatio as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -385,7 +385,9 @@ class InverterSubentryFlow(ConfigSubentryFlow):
                         unique_id=str(address),
                     )
                     if renamed:
-                        update_device_name(self.hass, subentry.subentry_id, name)
+                        update_device_name(
+                            self.hass, entry.entry_id, subentry.subentry_id, name
+                        )
                         runtime = getattr(entry, "runtime_data", None)
                         if runtime is not None:
                             runtime.async_refresh_repair_issue()

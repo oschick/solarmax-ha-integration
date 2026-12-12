@@ -87,13 +87,9 @@ def _make_device_registry_updater(
             return
         device_registry = dr.async_get(hass)
         identifier = (DOMAIN, subentry_id)
-        get_by_identifier = getattr(
-            device_registry, "async_get_device_by_identifier", None
+        device = device_registry.async_get_device_by_identifier(
+            identifier, entry.entry_id
         )
-        if get_by_identifier is not None:
-            device = get_by_identifier(identifier, entry.entry_id)
-        else:
-            device = device_registry.async_get_device(identifiers={identifier})
         if device is None:
             return
         metadata: dict[str, Any] = {"model": model}

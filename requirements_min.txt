@@ -1,2 +1,2 @@
-# Minimum supported Home Assistant (2026.8) test environment on Python 3.14.
-pytest-homeassistant-custom-component==0.13.354
+# Minimum supported Home Assistant (2026.11) test environment on Python 3.14.
+pytest-homeassistant==2026.11.0

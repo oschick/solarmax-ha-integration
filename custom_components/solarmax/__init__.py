@@ -129,7 +129,9 @@ def _move_records_to_entry(
             new_unique_id=f"{subentry_id}-{reg_entry.unique_id.removeprefix(prefix)}",
         )
     device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
     if device is not None:
         device_registry.async_update_device(
             device.id,
@@ -233,7 +235,9 @@ def _reconcile_device(
 ) -> None:
     """Re-identify the inverter device by subentry, keeping its device ID."""
     registry = dr.async_get(hass)
-    device = registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = registry.async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
     if device is None:
         return
     registry.async_update_device(

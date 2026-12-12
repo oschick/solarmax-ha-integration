@@ -20,7 +20,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Topic :: Home Automation",
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.14.2"
 
 [project.urls]
 Homepage = "https://github.com/oschick/solarmax-ha-integration"
@@ -54,7 +54,7 @@ testpaths = ["tests"]
 norecursedirs = [".git", "testing_config"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--strict-markers"
+addopts = "--strict-markers -p no:respx"
 
 [tool.coverage.run]
 source = ["custom_components"]

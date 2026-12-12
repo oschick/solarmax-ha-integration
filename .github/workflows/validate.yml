@@ -44,7 +44,7 @@ jobs:
 
       - name: Validate integration metadata
         # The upstream action selects its current Hassfest container.
-        uses: home-assistant/actions/hassfest@a7c616ce81ccda50150bf1595786c71b1883fabb # master
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
 
   workflow-lint:
     name: Workflow security and syntax
@@ -150,7 +150,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Minimum compatibility (Python 3.14, HA 2026.8)
+          - name: Minimum compatibility (Python 3.14, HA 2026.11)
             python: "3.14"
             requirements: requirements_min.txt
             artifact: python-3.14-minimum-reports

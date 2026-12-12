@@ -130,7 +130,7 @@ async def test_removing_last_inverter_raises_issue_and_adding_one_clears_it(
 
 async def test_night_policy_and_midnight_rollover_are_per_inverter(hass, dual_emulator):
     """One inverter keeps values overnight, its neighbour does not."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from tests.helpers import GLOBAL_OPTION_DEFAULTS, inverter_subentry
 
@@ -183,7 +183,7 @@ async def test_night_policy_and_midnight_rollover_are_per_inverter(hass, dual_em
 
 async def test_single_inverter_migrated_entry_keeps_entity_ids(hass, emulator):
     """A 1.4.0 entry loads on 1.5.0 with the same entity IDs and device."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     emulator.set_noise(False)
     host, port = emulator.addr
