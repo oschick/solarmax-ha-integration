@@ -7,40 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-This release lets one integration entry manage several inverters behind the
-same connection and adds a configurable response timeout.
+This release lets one integration entry manage several inverters that share
+a connection and adds a configurable response timeout. It requires Home
+Assistant 2026.11 and installs through the built-in Marketplace.
 
 ### New: several inverters on one connection
 
 One integration entry now represents one endpoint: an IP address and port.
 Add each inverter behind that endpoint with **Add inverter**; every inverter
-gets its own device and sensors. Up to about ten inverters per endpoint is
-the tested design size. Multi-inverter operation is not verified on real
-hardware; reports welcome.
+gets its own device and sensors. Each inverter's address, name, twilight
+elevation threshold, and **Keep sensor values overnight** setting are edited
+under that inverter's **Reconfigure**.
+
+- The connection repair names the affected inverters, and after you fix the
+  connection it checks every inverter before it closes.
+- An endpoint without inverters shows the repair issue **No inverter
+  configured**.
+- Diagnostics downloads cover every inverter behind the endpoint.
+
+Up to about ten inverters per endpoint is the tested design size.
+Multi-inverter operation is not yet verified on real hardware; reports are
+welcome.
 
 ### New: response timeout option
 
 **Configure** gains **Response timeout** (`0.5`-`10` s, default `3.5` s). It
 applies to polling and to every connection test.
 
+### Before upgrading
+
+- Home Assistant 2026.11 or newer is required. Older versions are not offered
+  this update.
+- HACS is now built into Home Assistant as the **Marketplace**. Install and
+  update the integration from **Settings → Marketplace**. If it is not listed
+  yet, use **Add from link** with this repository's URL.
+- Existing entries migrate automatically. Entity IDs, devices, and history are
+  preserved. Two entries for the same host and port are merged into one: the
+  second entry disappears and its inverter becomes an inverter of the first.
+- To downgrade from `v1.5.0`, restore a Home Assistant backup made before you
+  installed the upgrade.
+
 ### Other highlights
 
-- Minimum Home Assistant version is now 2026.11. Existing entries migrate
-  automatically, and entity IDs, device, and history are preserved.
-  Twilight elevation threshold and keep sensor values overnight are now
-  edited per inverter under the inverter's **Reconfigure**. To downgrade
-  from `v1.5.0`, restore a Home Assistant backup made before you installed
-  the upgrade.
-- Installation is now through the Home Assistant Marketplace (Home
-  Assistant 2026.11 and newer).
-- The integration is categorized as solar and battery energy.
-- From Home Assistant 2027.1, diagnostics downloads redact the inverter host
-  in exported repair issues.
-- Diagnostics downloads redact the entry title, which defaults to the host.
-- Opening the connection repair from the Repairs page no longer fails.
-- Two entries for the same host and port are merged into one: the second
-  entry disappears and its inverter appears as a subentry of the first.
 - A reply from a different inverter address is rejected and retried once.
+- The integration is categorized as solar and battery energy.
+- Diagnostics downloads redact the endpoint title, which defaults to the host.
+  From Home Assistant 2027.1 they also redact the host in exported repair
+  issues.
+
+### Fixes
+
+- Opening the connection repair from **Settings → Repairs** no longer fails
+  with an error.
 
 ## [1.4.0] - 2026-09-06
 
