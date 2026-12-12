@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
@@ -33,7 +33,8 @@ async def async_get_config_entry_diagnostics(
             "version": entry.version,
             "minor_version": entry.minor_version,
             "domain": entry.domain,
-            "title": entry.title,
+            # The endpoint entry is titled with its host unless renamed.
+            "title": REDACTED,
             "data": async_redact_data(entry.data, REDACT_KEYS),
             "options": entry.options,
             "source": entry.source,

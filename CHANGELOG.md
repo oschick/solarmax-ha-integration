@@ -36,6 +36,7 @@ applies to polling and to every connection test.
 - The integration is categorized as solar and battery energy.
 - From Home Assistant 2027.1, diagnostics downloads redact the inverter host
   in exported repair issues.
+- Diagnostics downloads redact the entry title, which defaults to the host.
 - Opening the connection repair from the Repairs page no longer fails.
 - Two entries for the same host and port are merged into one: the second
   entry disappears and its inverter appears as a subentry of the first.

@@ -252,3 +252,17 @@ async def test_diagnostics_lists_subentries(
     assert subentries[0]["title"] == "Existing inverter"
     # host must not be in subentries
     assert "host" not in str(subentries)
+
+
+@pytest.mark.asyncio
+async def test_config_entry_diagnostics_hide_host_title(hass: HomeAssistant):
+    """An endpoint entry is titled with its host; diagnostics must not leak it."""
+    mock_config_entry = endpoint_entry(
+        host="192.168.1.100", port=12345, title="192.168.1.100"
+    )
+    mock_config_entry.runtime_data = _mock_coordinator()
+
+    with patch.object(hass.config, "as_dict", return_value={"version": "2024.1.0"}):
+        diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
+
+    assert "192.168.1.100" not in str(diagnostics)
