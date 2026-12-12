@@ -3,6 +3,7 @@
 import json
 import pathlib
 from datetime import UTC, datetime
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -23,9 +24,9 @@ MANIFEST = json.loads(
 )
 
 
-def _snapshot(**overrides) -> EngineSnapshot:
+def _snapshot(**overrides: Any) -> EngineSnapshot:
     """A real EngineSnapshot, matching the shape the engine actually produces."""
-    defaults: dict = {
+    defaults: dict[str, Any] = {
         "state": EngineState.ONLINE,
         "values": {
             "PAC": {"value": 1000, "raw_value": 1000},
@@ -46,7 +47,7 @@ def _snapshot(**overrides) -> EngineSnapshot:
     return EngineSnapshot(**defaults)
 
 
-def _mock_coordinator(**attrs) -> MagicMock:
+def _mock_coordinator(**attrs: Any) -> MagicMock:
     """A coordinator mock spec'd against the real class.
 
     `spec=SolarmaxCoordinator` makes an access to a removed attribute (e.g.
@@ -72,7 +73,7 @@ def _mock_coordinator(**attrs) -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_config_entry_diagnostics(hass: HomeAssistant):
+async def test_config_entry_diagnostics(hass: HomeAssistant) -> None:
     """Test config entry diagnostics."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     mock_coordinator = _mock_coordinator()
@@ -134,7 +135,7 @@ async def test_config_entry_diagnostics(hass: HomeAssistant):
 
 
 @pytest.mark.asyncio
-async def test_diagnostics_with_no_data(hass: HomeAssistant):
+async def test_diagnostics_with_no_data(hass: HomeAssistant) -> None:
     """Test diagnostics when the coordinator has not completed a poll yet."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     mock_coordinator = _mock_coordinator(data={})
@@ -162,7 +163,7 @@ async def test_diagnostics_with_no_data(hass: HomeAssistant):
 @pytest.mark.asyncio
 async def test_diagnostics_reports_fault_since_and_reconnecting(
     hass: HomeAssistant,
-):
+) -> None:
     """A live fault must surface fault_since/reconnecting for support triage."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     fault_since = datetime(2025, 9, 11, 9, 30, tzinfo=UTC)
@@ -189,7 +190,7 @@ async def test_diagnostics_reports_fault_since_and_reconnecting(
 @pytest.mark.asyncio
 async def test_diagnostics_redacts_sensitive_data(
     hass: HomeAssistant,
-):
+) -> None:
     """Test that sensitive data is properly redacted."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     mock_coordinator = _mock_coordinator(data={"sub1": _snapshot(values={})})
@@ -207,7 +208,7 @@ async def test_diagnostics_redacts_sensitive_data(
 @pytest.mark.asyncio
 async def test_diagnostics_redacts_serial_number_in_sensor_data(
     hass: HomeAssistant,
-):
+) -> None:
     """Diagnostics must redact the inverter serial number."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     mock_coordinator = _mock_coordinator(
@@ -234,7 +235,7 @@ async def test_diagnostics_redacts_serial_number_in_sensor_data(
 @pytest.mark.asyncio
 async def test_diagnostics_lists_subentries(
     hass: HomeAssistant,
-):
+) -> None:
     """Test that diagnostics list all inverter subentries."""
     mock_config_entry = endpoint_entry(host="192.168.1.100", port=12345)
     mock_coordinator = _mock_coordinator()
