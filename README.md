@@ -85,10 +85,12 @@ After installation:
 1. Open **Settings → Devices & services**.
 2. Select **Add integration**.
 3. Search for **Solarmax Inverter**.
-4. Enter the inverter details and polling settings.
+4. Enter the connection, the first inverter's details, and polling settings.
 
 Home Assistant briefly connects to the inverter before saving the entry. After
-a successful check, the integration creates one device and its sensor entities.
+a successful check, the integration creates the endpoint entry with this first
+inverter, its device, and its sensor entities. Add more inverters behind the
+same address later with **Add inverter**.
 
 ### Connection and polling settings
 
@@ -175,13 +177,14 @@ optional value does not discard an otherwise valid update.
 
 - The protocol layer builds and validates MaxComm frames, checks checksums when
   enabled, and converts raw register values to Home Assistant units.
-- `SolarmaxLink` owns the inverter's single TCP connection and serializes
-  requests so two exchanges cannot overlap.
-- `ConnectionEngine` caches values, applies the poll budget (15 seconds, or
-  longer when the response timeout is raised) and retry policy, and turns
-  connection or protocol failures into an `EngineSnapshot`.
-- `SolarmaxCoordinator` schedules the next poll from that snapshot and
-  supplies the resulting state to sensors, diagnostics, and repairs.
+- `SolarmaxLink` owns the endpoint's single TCP connection, shared by every
+  inverter behind it, and serializes requests so two exchanges cannot overlap.
+- One `ConnectionEngine` per inverter caches values, applies the poll budget
+  (15 seconds, or longer when the response timeout is raised) and retry
+  policy, and turns connection or protocol failures into an `EngineSnapshot`.
+- `SolarmaxCoordinator` polls the inverters in turn, schedules the next poll
+  from their snapshots, and supplies the resulting state to sensors,
+  diagnostics, and repairs.
 
 See [the architecture guide](docs/architecture.md) for the full component and
 state model.
@@ -244,11 +247,16 @@ source.
 
 ### Connection repairs
 
-After five minutes of a daytime fault, Home Assistant creates a repair issue.
-Open it to change the host or port and test the connection. A successful test
-saves the new connection, but the issue remains visible until the inverter
-completes a full online update. You can also use Home Assistant's **Ignore**
-action.
+After five minutes of a daytime fault, Home Assistant creates a repair issue
+that names the affected inverters. Open it to change the host or port and test
+the connection: every inverter that is still online must answer at the new
+address. A successful test saves the new connection, but the issue remains
+visible until the affected inverters complete a full online update. If only
+one inverter is silent while the others answer, check that inverter's address
+or remove it instead. You can also use Home Assistant's **Ignore** action.
+
+An endpoint without any inverter shows the repair issue **No inverter
+configured**. Open the integration and use **Add inverter** to resolve it.
 
 ### Automations and diagnostics
 
@@ -273,10 +281,10 @@ Many SolarMax inverters turn off their network interface when production ends.
 That is normal, but it leaves Home Assistant without a live value until the
 next successful poll.
 
-To enable night values:
+Night values are set per inverter. To enable them:
 
-1. Open **Settings → Devices & services**.
-2. Find **Solarmax Inverter** and select **Configure**.
+1. Open **Settings → Devices & services** and select **Solarmax Inverter**.
+2. Next to the inverter, choose **Reconfigure**.
 3. Enable **Keep sensor values overnight** and save.
 
 With this option disabled, measurement entities become unavailable while the
