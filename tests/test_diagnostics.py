@@ -255,7 +255,7 @@ async def test_diagnostics_lists_subentries(
 
 
 @pytest.mark.asyncio
-async def test_config_entry_diagnostics_hide_host_title(hass: HomeAssistant):
+async def test_config_entry_diagnostics_hide_host_title(hass: HomeAssistant) -> None:
     """An endpoint entry is titled with its host; diagnostics must not leak it."""
     mock_config_entry = endpoint_entry(
         host="192.168.1.100", port=12345, title="192.168.1.100"
