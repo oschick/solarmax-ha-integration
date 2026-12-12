@@ -31,12 +31,12 @@ jobs:
       - name: Install latest test environment
         run: >-
           python -m pip install --disable-pip-version-check
-          pytest-homeassistant-custom-component
+          pytest-homeassistant
 
       - name: Print resolved versions
         run: |
           python --version
-          python -c 'from importlib.metadata import version; print("Home Assistant", version("homeassistant")); print("Test plugin", version("pytest-homeassistant-custom-component"))'
+          python -c 'from importlib.metadata import version; print("Home Assistant", version("homeassistant")); print("Test plugin", version("pytest-homeassistant"))'
 
       - name: Run tests
         env:

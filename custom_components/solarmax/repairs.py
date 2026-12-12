@@ -6,9 +6,12 @@ import asyncio
 import logging
 from typing import Any
 
-import voluptuous as vol
-from homeassistant import data_entry_flow
-from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
+import probatio as vol
+from homeassistant.components.repairs import (
+    ConfirmRepairFlow,
+    RepairsFlow,
+    RepairsFlowResult,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -54,13 +57,17 @@ class SolarmaxConnectionRepairFlow(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> data_entry_flow.FlowResult:
+    ) -> RepairsFlowResult:
         """Offer host and port and validate submitted changes."""
         entry_id = self.issue_id.removeprefix("connection_issues_")
         entry = self.hass.config_entries.async_get_entry(entry_id)
         if entry is None:
             return self.async_abort(reason="entry_missing")
         errors: dict[str, str] = {}
+        # Home Assistant passes `{"issue_id": ...}` as user_input when it opens
+        # the flow; only a payload carrying the host is a form submission.
+        if user_input is not None and CONF_HOST not in user_input:
+            user_input = None
         if user_input is not None:
             async with configuration_mutation_lock(self.hass):
                 entry = self.hass.config_entries.async_get_entry(entry_id)
@@ -125,7 +132,7 @@ class SolarmaxConnectionRepairFlow(RepairsFlow):
 
     async def _async_repair(
         self, entry: ConfigEntry, values: dict[str, Any]
-    ) -> data_entry_flow.FlowResult:
+    ) -> RepairsFlowResult:
         """Serialize probing and activation with all other configuration flows."""
         host, port = values[CONF_HOST], values[CONF_PORT]
         target_endpoint = endpoint_unique_id(host, port)

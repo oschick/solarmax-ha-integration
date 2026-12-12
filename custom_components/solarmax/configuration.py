@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Self
 
-import voluptuous as vol
+import probatio as vol
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -107,14 +107,14 @@ async def validation_handoff(entry: ConfigEntry) -> AsyncIterator[None]:
 
 @callback
 def update_device_name(
-    hass: HomeAssistant, identifier_id: str, device_name: str
+    hass: HomeAssistant, entry_id: str, identifier_id: str, device_name: str
 ) -> None:
     """Rename the device identified by (DOMAIN, identifier_id).
 
     A subentry ID from 1.5.0 on.
     """
     registry = dr.async_get(hass)
-    device = registry.async_get_device(identifiers={(DOMAIN, identifier_id)})
+    device = registry.async_get_device_by_identifier((DOMAIN, identifier_id), entry_id)
     if device is not None:
         registry.async_update_device(device.id, name=device_name)
 

@@ -1,7 +1,5 @@
 {
   "name": "Solarmax Inverter Integration",
   "content_in_root": false,
-  "homeassistant": "2026.8.0",
-  "zip_release": true,
-  "filename": "solarmax.zip"
+  "homeassistant": "2026.11.0"
 }

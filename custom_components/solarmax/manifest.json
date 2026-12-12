@@ -1,6 +1,9 @@
 {
   "domain": "solarmax",
   "name": "Solarmax Inverter",
+  "categories": [
+    "energy.solar_batteries"
+  ],
   "codeowners": [
     "@oschick"
   ],

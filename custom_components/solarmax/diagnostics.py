@@ -4,16 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .configuration import inverter_subentries
-from .const import CONF_HOST, DEVICE_KEY_SERIAL
+from .const import CONF_HOST, DEVICE_KEY_SERIAL, REPAIR_PENDING_ENDPOINT
 from .coordinator import SolarmaxConfigEntry, SolarmaxCoordinator
 
 # Redact the host and both names used for inverter serial data.
 REDACT_KEYS = {CONF_HOST, DEVICE_KEY_SERIAL, "serial_number"}
+# Read by Home Assistant 2027.1 and newer to redact exported repair issues
+# (data and placeholders): the host and the pending host:port endpoint.
+ISSUE_KEYS_TO_REDACT = {CONF_HOST, REPAIR_PENDING_ENDPOINT}
 
 
 async def async_get_config_entry_diagnostics(
@@ -30,7 +33,8 @@ async def async_get_config_entry_diagnostics(
             "version": entry.version,
             "minor_version": entry.minor_version,
             "domain": entry.domain,
-            "title": entry.title,
+            # The endpoint entry is titled with its host unless renamed.
+            "title": REDACTED,
             "data": async_redact_data(entry.data, REDACT_KEYS),
             "options": entry.options,
             "source": entry.source,

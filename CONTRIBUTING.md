@@ -4,7 +4,7 @@ Bug reports, device compatibility results, translations, tests, and code changes
 
 ## Local setup
 
-Use Python 3.14 for development. Home Assistant 2026.8, the minimum supported release, requires Python 3.14, and CI tests that minimum stack as well as the current one.
+Use Python 3.14.2 or newer for development. Home Assistant 2026.11, the minimum supported release, requires Python 3.14.2, and CI tests that minimum stack as well as the current one. Tests run on `pytest-homeassistant`, whose versions match Home Assistant releases; `pyproject.toml` disables its `respx` plugin with `-p no:respx` because the `respx` pytest plugin imports `httpx` before Home Assistant installs its `httpx2` alias.
 
 ```bash
 python3.14 -m venv .venv
@@ -39,7 +39,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing connection, po
 ## Change requirements
 
 - Add focused tests for behavior changes and bug fixes.
-- Keep runtime code compatible with Home Assistant 2026.8.
+- Keep runtime code compatible with Home Assistant 2026.11.
 - Add each user-facing string to `strings.json` and every translation file.
 - Update `README.md` and `CHANGELOG.md` when users will notice the change.
 - Keep `AGENTS.md` and `CLAUDE.md` byte-identical.
@@ -52,14 +52,14 @@ The inverter accepts one TCP client. Tests and probes must close sockets, includ
 Keep each pull request focused. Include the problem, the chosen behavior, and the commands you ran. Attach diagnostics or logs for device-specific work after removing private network data.
 
 CI runs one validation workflow for each pull request and for `main`. The
-`CI / Merge gate` result covers HACS, Hassfest, workflow linting, and these
+`CI / Merge gate` result covers the HACS action, Hassfest, workflow linting, and these
 Python environments:
 
 | Python | Purpose | Dependencies |
 | --- | --- | --- |
-| 3.14 | Minimum compatibility with Home Assistant 2026.8 | `requirements_min.txt` |
-| 3.14 | Current Home Assistant compatibility | `requirements_test.txt` |
-| 3.14 | Formatting, typing, tests, and coverage | `requirements_dev.txt` |
+| 3.14.2 | Minimum compatibility with Home Assistant 2026.11 | `requirements_min.txt` |
+| 3.14.2 | Current Home Assistant compatibility | `requirements_test.txt` |
+| 3.14.2 | Formatting, typing, tests, and coverage | `requirements_dev.txt` |
 
 Pull requests must maintain 90 percent coverage both overall and across changed
 integration lines. CodeQL reports security findings separately. A weekly canary

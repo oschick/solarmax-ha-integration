@@ -35,7 +35,7 @@ def main() -> int:
     print("### Test summary")
     print(f"- Python: `{platform.python_version()}`")
     print(f"- Home Assistant: `{version('homeassistant')}`")
-    print(f"- Test plugin: `{version('pytest-homeassistant-custom-component')}`")
+    print(f"- Test plugin: `{version('pytest-homeassistant')}`")
     print(
         f"- Tests: **{tests}** "
         f"(failures: **{failures}**, errors: **{errors}**, skipped: **{skipped}**)"

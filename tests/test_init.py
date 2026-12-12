@@ -10,7 +10,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.solarmax import (
     _migrate_v2_to_v3,
@@ -330,7 +330,7 @@ async def test_migrate_merges_duplicate_endpoint_entries(hass, first_key):
         assert migrated.unique_id == f"{sub.subentry_id}-pac"
         moved_device = device_registry.async_get(device.id)
         assert moved_device is not None
-        assert survivor.entry_id in moved_device.config_entries
+        assert moved_device.config_entry_id == survivor.entry_id
         assert moved_device.identifiers == {(DOMAIN, sub.subentry_id)}
 
 
@@ -572,53 +572,6 @@ async def test_setup_while_dark_creates_entities(hass, emulator):
     await hass.async_block_till_done()
 
 
-def test_device_registry_updater_uses_config_entry_lookup(
-    hass, mock_config_entry
-) -> None:
-    """Newer HA registries receive the config entry needed for disambiguation."""
-    subentry_id = next(iter(mock_config_entry.subentries))
-
-    class FutureDeviceRegistry:
-        def __init__(self) -> None:
-            self.lookup = None
-            self.updated = None
-
-        def async_get_device_by_identifier(self, identifier, config_entry_id):
-            self.lookup = (identifier, config_entry_id)
-            return SimpleNamespace(id="device-id")
-
-        def async_get_device(self, **_kwargs):
-            raise AssertionError("deprecated registry lookup used")
-
-        def async_update_device(self, device_id, **changes):
-            self.updated = (device_id, changes)
-
-    registry = FutureDeviceRegistry()
-    coordinator = MagicMock()
-    coordinator.device_model_for.return_value = "SolarMax 7TP2"
-    coordinator.sw_version_for.return_value = "40"
-    coordinator.serial_number_for.return_value = "118767"
-
-    with patch("custom_components.solarmax.sensor.dr.async_get", return_value=registry):
-        updater = _make_device_registry_updater(
-            hass, mock_config_entry, coordinator, subentry_id
-        )
-        updater()
-
-    assert registry.lookup == (
-        (DOMAIN, subentry_id),
-        mock_config_entry.entry_id,
-    )
-    assert registry.updated == (
-        "device-id",
-        {
-            "model": "SolarMax 7TP2",
-            "sw_version": "40",
-            "serial_number": "118767",
-        },
-    )
-
-
 @pytest.mark.parametrize(
     ("sw_version", "serial_number", "expected_metadata"),
     [
@@ -679,27 +632,20 @@ async def test_device_registry_updates_when_statics_arrive_later(
 
     subentry_id = next(iter(entry.subentries))
     registry = dr.async_get(hass)
-    get_by_identifier = getattr(registry, "async_get_device_by_identifier", None)
 
     def get_device():
-        if get_by_identifier is not None:
-            return get_by_identifier((DOMAIN, subentry_id), entry.entry_id)
-        return registry.async_get_device(identifiers={(DOMAIN, subentry_id)})
+        return registry.async_get_device_by_identifier(
+            (DOMAIN, subentry_id), entry.entry_id
+        )
 
     device = get_device()
     assert device is not None
     assert device.model == "Inverter"  # placeholder: statics never arrived
 
-    if get_by_identifier is not None:
+    def fail_deprecated_lookup(*_args, **_kwargs):
+        raise AssertionError("deprecated device lookup used")
 
-        def fail_deprecated_lookup(*_args, **_kwargs):
-            raise AssertionError("deprecated device lookup used")
-
-        monkeypatch.setattr(
-            registry,
-            "async_get_device",
-            fail_deprecated_lookup,
-        )
+    monkeypatch.setattr(registry, "async_get_device", fail_deprecated_lookup)
 
     emulator.respond_only(None)  # statics now available
     coordinator: SolarmaxCoordinator = entry.runtime_data

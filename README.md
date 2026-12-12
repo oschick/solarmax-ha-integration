@@ -1,9 +1,10 @@
 # Solarmax Inverter for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/oschick/solarmax-ha-integration/actions/workflows/validate.yml/badge.svg)](https://github.com/oschick/solarmax-ha-integration/actions/workflows/validate.yml)
-[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/custom-components/hacs)
 [![GitHub release](https://img.shields.io/github/release/oschick/solarmax-ha-integration.svg)](https://github.com/oschick/solarmax-ha-integration/releases/)
 [![GitHub license](https://img.shields.io/github/license/oschick/solarmax-ha-integration.svg)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 
 Solarmax Inverter connects Home Assistant directly to a SolarMax inverter over
 the MaxComm TCP protocol on your local network. It reads production, energy
@@ -25,7 +26,7 @@ account.
 
 You need:
 
-- Home Assistant 2026.8.0 or newer
+- Home Assistant 2026.11.0 or newer
 - A SolarMax inverter that exposes the MaxComm protocol over TCP
 - Network access from Home Assistant to the inverter, normally on port `12345`
 
@@ -53,18 +54,19 @@ entities for those fields remain unavailable.
 Give the inverter a fixed DHCP lease if possible, so its address does not
 change after setup.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-### HACS
+### Home Assistant Marketplace
 
-1. Open HACS and select **Integrations**.
-2. Open the menu and select **Custom repositories**.
-3. Add `https://github.com/oschick/solarmax-ha-integration` as an
-   **Integration** repository.
-4. Search for **Solarmax Inverter** and install it.
-5. Restart Home Assistant.
+1. Open **Settings → Marketplace** and search for **SolarMax**.
+2. Select **Solarmax Inverter** and install it.
+3. If the integration is not in the catalog yet, use **Add from link** with
+   `https://github.com/oschick/solarmax-ha-integration`. This needs a GitHub
+   connection in Home Assistant.
+4. Restart Home Assistant.
 
-HACS handles updates after the custom repository has been added.
+The Marketplace handles updates.
 
 ### Manual installation
 
@@ -74,6 +76,7 @@ HACS handles updates after the custom repository has been added.
    directory and extract the archive there.
 3. Confirm that `custom_components/solarmax/manifest.json` exists.
 4. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Set up and configure
 

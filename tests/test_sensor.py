@@ -276,8 +276,8 @@ def test_device_info_uses_subentry_identity(mock_coordinator, mock_subentry):
     """The device is keyed by subentry ID, not the config entry ID."""
     sensor = _make_sensor(mock_coordinator, mock_subentry, "PAC")
 
-    assert sensor.device_info["identifiers"] == {(DOMAIN, SUBENTRY_ID)}
-    assert sensor.device_info["name"] == "Test Inverter"
+    assert sensor.device_info.identifiers == {(DOMAIN, SUBENTRY_ID)}
+    assert sensor.device_info.name == "Test Inverter"
 
 
 def test_enum_sensor_description(mock_coordinator, mock_subentry):

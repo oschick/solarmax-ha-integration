@@ -201,12 +201,13 @@ def test_manifest_and_project_versions_match() -> None:
     assert _project_version() == parse_release_tag(f"v{_manifest_version()}").project
 
 
-def test_hacs_zip_settings_are_coherent() -> None:
-    """HACS must install the same archive that the release workflow validates."""
+def test_hacs_installs_from_the_repository_archive() -> None:
+    """The Marketplace refuses catalog installs of ZIP releases."""
     hacs = _load_json(_ROOT / "hacs.json")
 
-    assert hacs.get("zip_release") is True
-    assert hacs.get("filename") == "solarmax.zip"
+    assert hacs.get("content_in_root") is False
+    assert "zip_release" not in hacs
+    assert "filename" not in hacs
 
 
 def test_hassfest_step_does_not_pass_unsupported_inputs() -> None:
@@ -262,10 +263,10 @@ def test_release_workflow_prepares_changes_through_a_pull_request() -> None:
 def test_supported_python_versions_use_distinct_home_assistant_stacks() -> None:
     """The minimum and current Home Assistant lanes must not collapse together."""
     minimum = _active_requirement(
-        "requirements_min.txt", "pytest-homeassistant-custom-component", "3.14"
+        "requirements_min.txt", "pytest-homeassistant", "3.14"
     )
     current = _active_requirement(
-        "requirements_test.txt", "pytest-homeassistant-custom-component", "3.14"
+        "requirements_test.txt", "pytest-homeassistant", "3.14"
     )
 
     assert _exact_version(minimum) < _exact_version(current)

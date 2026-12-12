@@ -169,7 +169,8 @@ async def _repair_flow(hass, entry):
     issue_id = f"connection_issues_{entry.entry_id}"
     issue = _connection_issue(hass, entry)
     flow = await async_create_fix_flow(hass, issue_id, issue.data)
-    flow.hass, flow.issue_id, flow.data = hass, issue_id, issue.data
+    flow.hass, flow.data = hass, issue.data
+    flow.context = {"issue_id": issue_id}
     return flow
 
 
@@ -686,3 +687,39 @@ def test_translation_files_share_data_description_keys():
                 reference_description_keys = description_keys
             else:
                 assert description_keys == reference_description_keys, name
+
+
+async def test_repair_flow_opens_and_submits_through_the_real_manager(
+    hass, configured_entry
+):
+    """HA's manager passes the issue id as user_input to the first step."""
+    from homeassistant.components.repairs import repairs_flow_manager
+    from homeassistant.setup import async_setup_component
+
+    # Repairs discovers an integration's platform once the domain is loaded.
+    hass.config.components.add(DOMAIN)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = repairs_flow_manager(hass)
+    issue_id = f"connection_issues_{configured_entry.entry_id}"
+
+    result = await manager.async_init(DOMAIN, context={"issue_id": issue_id})
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    defaults = {str(key): key.default() for key in result["data_schema"].schema}
+    assert defaults == {"host": "192.0.2.10", "port": 12345}
+
+    with (
+        patch(
+            "custom_components.solarmax.configuration.probe_addresses",
+            AsyncMock(return_value={7: True, 8: True}),
+        ),
+        patch.object(hass.config_entries, "async_reload", return_value=True),
+    ):
+        result = await manager.async_configure(
+            result["flow_id"], {"host": "192.0.2.99", "port": 12345}
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "repair_pending_verification"
+    assert configured_entry.data["host"] == "192.0.2.99"
