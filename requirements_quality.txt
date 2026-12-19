@@ -1,6 +1,6 @@
 # Independent development tools. Keep these aligned with pre-commit and CI.
 # Keep diff-cover's chardet dependency inside Requests' supported range.
-chardet>=3.0.2,<6
+chardet>=5.2.0,<6
 diff-cover==12.0.0
 ruff==0.17.7
 mypy==2.4.1
